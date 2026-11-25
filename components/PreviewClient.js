@@ -28,6 +28,7 @@ export default function PreviewClient({ id, movie }) {
     const [scrolled, setScrolled] = useState(false);
     
     const [isPlaying, setIsPlaying] = useState(false);
+    const [initialProgress, setInitialProgress] = useState(0);
     const [showCinemaHeader, setShowCinemaHeader] = useState(true);
 
     useEffect(() => {
@@ -69,8 +70,20 @@ export default function PreviewClient({ id, movie }) {
             const list = JSON.parse(localStorage.getItem("myList")) || [];
             setMyList(list);
             setInList(!!list.find((m) => m.id === movie.id));
+
+            const savedProgress = parseFloat(localStorage.getItem(`progress-movie-${movie.id}`));
+            if (Number.isFinite(savedProgress) && savedProgress > 0) {
+                setInitialProgress(savedProgress);
+            }
         } catch (e) {}
     }, [movie.id]);
+
+    const handleTimeUpdate = (currentTime) => {
+        if (!Number.isFinite(currentTime) || currentTime <= 0) return;
+        try {
+            localStorage.setItem(`progress-movie-${movie.id}`, String(Math.floor(currentTime)));
+        } catch (e) {}
+    };
 
     const toggleMyList = () => {
         setMyList((prev) => {
@@ -129,6 +142,8 @@ export default function PreviewClient({ id, movie }) {
                             type="movie" 
                             title={movie.title}
                             color="7fb3d5"
+                            progress={initialProgress}
+                            onTimeUpdate={handleTimeUpdate}
                         />
                     </div>
                 </div>
@@ -150,7 +165,7 @@ export default function PreviewClient({ id, movie }) {
                 />
             )}
 
-            {trailerKey && (
+            {!isPlaying && trailerKey && (
                 <div className="preview-trailer-bg">
                     <iframe
                         src={`https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&mute=${isMuted ? 1 : 0}&loop=1&controls=0&showinfo=0&rel=0&playlist=${trailerKey}`}

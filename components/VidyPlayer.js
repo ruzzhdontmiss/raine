@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buildVidyUrl } from "@/lib/vidy";
 
 export default function VidyPlayer({
     tmdbId,
+    id,
     type = "movie",
     season = 1,
     episode = 1,
     color = "7fb3d5",
     progress = 0,
+    autoplay = true,
     nextEpisode = false,
     episodeSelector = false,
     autoplayNextEpisode = false,
@@ -17,17 +19,25 @@ export default function VidyPlayer({
     onEnded,
     onPlay,
     onPause,
+    onMediaData,
     onFallback,
 }) {
     const [useFallback, setUseFallback] = useState(false);
+    const iframeRef = useRef(null);
+    const callbacksRef = useRef({ onTimeUpdate, onEnded, onPlay, onPause, onMediaData, onFallback });
+    callbacksRef.current = { onTimeUpdate, onEnded, onPlay, onPause, onMediaData, onFallback };
 
     useEffect(() => {
         if (useFallback) {
-            onFallback?.();
+            callbacksRef.current.onFallback?.();
             return;
         }
 
         const handleMessage = (event) => {
+            // Ignore messages that do not come from this Vidy iframe
+            if (iframeRef.current?.contentWindow && event.source !== iframeRef.current.contentWindow) {
+                return;
+            }
             if (typeof event.data !== "string") return;
 
             let payload;
@@ -36,23 +46,31 @@ export default function VidyPlayer({
             } catch (e) {
                 return;
             }
+            if (!payload || typeof payload !== "object") return;
 
-            if (payload.event === "timeupdate" && onTimeUpdate) {
-                onTimeUpdate(payload.currentTime, payload.duration);
-            } else if (payload.event === "ended" && onEnded) {
-                onEnded();
-            } else if (payload.event === "play" && onPlay) {
-                onPlay();
-            } else if (payload.event === "pause" && onPause) {
-                onPause();
+            if (payload.type === "MEDIA_DATA") {
+                callbacksRef.current.onMediaData?.(payload.data, payload);
+                return;
+            }
+
+            if (payload.event === "timeupdate") {
+                callbacksRef.current.onTimeUpdate?.(payload.currentTime, payload.duration, payload);
+            } else if (payload.event === "ended") {
+                callbacksRef.current.onEnded?.(payload);
+            } else if (payload.event === "play") {
+                callbacksRef.current.onPlay?.(payload);
+            } else if (payload.event === "pause") {
+                callbacksRef.current.onPause?.(payload);
             }
         };
 
         window.addEventListener("message", handleMessage);
         return () => window.removeEventListener("message", handleMessage);
-    }, [useFallback, onTimeUpdate, onEnded, onPlay, onPause, onFallback]);
+    }, [useFallback]);
 
-    if (!tmdbId) {
+    const mediaId = id ?? tmdbId;
+
+    if (!mediaId) {
         return (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%", color: "rgba(255,255,255,0.5)" }}>
                 Content unavailable
@@ -78,11 +96,12 @@ export default function VidyPlayer({
 
     const src = buildVidyUrl({
         type,
-        id: tmdbId,
+        id: mediaId,
         season,
         episode,
         color,
         progress,
+        autoplay,
         nextEpisode,
         episodeSelector,
         autoplayNextEpisode,
@@ -90,14 +109,13 @@ export default function VidyPlayer({
 
     return (
         <iframe
+            ref={iframeRef}
             src={src}
             width="100%"
             height="100%"
             frameBorder="0"
             allowFullScreen
-            webkitallowfullscreen="true"
-            mozallowfullscreen="true"
-            allow="autoplay; fullscreen *; encrypted-media; picture-in-picture; web-share"
+            allow="encrypted-media; autoplay *; fullscreen *"
             style={{ width: "100%", height: "100%", border: 0, display: "block" }}
             onError={() => setUseFallback(true)}
         ></iframe>

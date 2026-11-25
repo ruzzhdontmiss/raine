@@ -19,7 +19,7 @@ export default function TvWatchClient({
     const sNum = Number(season);
     const epNum = Number(episode);
 
-    // Vidy iframe does not expose playback events; TV progress is tracked per-episode (binary), not in-episode. Movie progress via player events is unaffected.
+    // Track episode in continueWatching and restore saved playback timestamp from Vidy PLAYER_EVENT updates
     useEffect(() => {
         if (hasRecorded.current) return;
         hasRecorded.current = true;
@@ -52,6 +52,7 @@ export default function TvWatchClient({
     }, [show.id, show.name, show.poster_path, sNum, epNum, episodeData?.name]);
 
     const handleTimeUpdate = (currentTime) => {
+        if (!Number.isFinite(currentTime) || currentTime <= 0) return;
         const key = `progress-tv-${show.id}-${sNum}-${epNum}`;
         try {
             localStorage.setItem(key, currentTime.toString());
