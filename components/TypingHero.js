@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 
 const LINES = [
-    "Watch something slow tonight.",
-    "Films for rainy evenings.",
-    "The lake is quiet. Press play.",
+    "Watch something warm tonight.",
+    "Films for snowy evenings.",
+    "The lake is frozen. Press play.",
 ];
 
 export default function TypingHero() {
@@ -35,13 +35,13 @@ export default function TypingHero() {
 
     return (
         <section className="hero">
-            <p className="hero-eyebrow">quiet evenings, good films</p>
+            <p className="hero-eyebrow">quiet winter evenings, good films</p>
             <h1 className="hero-title">
                 <span>{text}</span>
                 <span className="caret" />
             </h1>
             <p className="hero-sub">
-                A minimal place to browse. No noise, no clutter — just the rain and the reel.
+                A minimal place to browse. No noise, no clutter — just the snow and the reel.
             </p>
         </section>
     );

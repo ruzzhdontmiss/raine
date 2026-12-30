@@ -232,6 +232,36 @@ export default function Browse({ initialMovies }) {
                 </div>
 
                 <div className="search-wrap">
+                    <span className="search-snowcap" aria-hidden="true">
+                        <span className="search-snowcap-ridge" />
+                        <span className="search-snowcap-mound search-snowcap-mound-a" />
+                        <span className="search-snowcap-mound search-snowcap-mound-b" />
+                        <span className="search-snowcap-mound search-snowcap-mound-c" />
+                    </span>
+                    <span className="search-snow-motes" aria-hidden="true">
+                        <span className="search-mote search-mote-1" />
+                        <span className="search-mote search-mote-2" />
+                        <span className="search-mote search-mote-3" />
+                        <span className="search-mote search-mote-4" />
+                    </span>
+                    <svg
+                        className="search-flake-icon"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <line x1="12" y1="2" x2="12" y2="22" />
+                        <line x1="3.34" y1="7" x2="20.66" y2="17" />
+                        <line x1="20.66" y1="7" x2="3.34" y2="17" />
+                        <polyline points="9 5 12 8 15 5" />
+                        <polyline points="9 19 12 16 15 19" />
+                    </svg>
                     <input
                         className="search"
                         type="text"
