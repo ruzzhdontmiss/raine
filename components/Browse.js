@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import TypingHero from "./TypingHero";
 import MovieCard from "./MovieCard";
+import SnowLedge from "./SnowLedge";
 
 const MEDIA_FILTERS = [
     { key: "all", label: "All" },
@@ -207,6 +208,7 @@ export default function Browse({ initialMovies }) {
 
                 <div className="filter-group">
                     <nav className="tabs media-filter-tabs" aria-label="Media filter">
+                        <SnowLedge variant="media" />
                         {MEDIA_FILTERS.map((f) => (
                             <button
                                 key={f.key}
@@ -219,6 +221,7 @@ export default function Browse({ initialMovies }) {
                     </nav>
 
                     <nav className="tabs" aria-label="Genre categories">
+                        <SnowLedge variant="genres" />
                         {activeGenres.map((g) => (
                             <button
                                 key={g.key}
@@ -232,18 +235,7 @@ export default function Browse({ initialMovies }) {
                 </div>
 
                 <div className="search-wrap">
-                    <span className="search-snowcap" aria-hidden="true">
-                        <span className="search-snowcap-ridge" />
-                        <span className="search-snowcap-mound search-snowcap-mound-a" />
-                        <span className="search-snowcap-mound search-snowcap-mound-b" />
-                        <span className="search-snowcap-mound search-snowcap-mound-c" />
-                    </span>
-                    <span className="search-snow-motes" aria-hidden="true">
-                        <span className="search-mote search-mote-1" />
-                        <span className="search-mote search-mote-2" />
-                        <span className="search-mote search-mote-3" />
-                        <span className="search-mote search-mote-4" />
-                    </span>
+                    <SnowLedge variant="search" />
                     <svg
                         className="search-flake-icon"
                         width="14"
